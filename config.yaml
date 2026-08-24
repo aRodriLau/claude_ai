@@ -55,3 +55,7 @@ notifiche:
     enabled: true
   email:
     enabled: false
+  whatsapp:
+    enabled: false
+    template_name: "aste_notifica"   # nome del template approvato su Meta Business Manager
+    language_code: "it"

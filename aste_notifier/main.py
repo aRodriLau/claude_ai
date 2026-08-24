@@ -6,6 +6,7 @@ from .config import load_config
 from .models import Listing, ScoreResult
 from .notifiers.email_smtp import invia_email
 from .notifiers.telegram import invia_telegram
+from .notifiers.whatsapp_cloud import invia_whatsapp_template
 from .scoring import score_listing
 from .sources.pvp import PortaleVenditePubblicheSource
 from .storage import load_state, save_state
@@ -54,6 +55,20 @@ def _invia_notifiche(config: Dict[str, Any], testo: str) -> None:
             )
         except Exception:
             log.exception("Invio email fallito")
+
+    whatsapp_config = notifiche.get("whatsapp", {})
+    if whatsapp_config.get("enabled") and secrets["whatsapp_access_token"]:
+        try:
+            invia_whatsapp_template(
+                access_token=secrets["whatsapp_access_token"],
+                phone_number_id=secrets["whatsapp_phone_number_id"],
+                destinatario=secrets["whatsapp_to"],
+                template_name=whatsapp_config.get("template_name", "aste_notifica"),
+                language_code=whatsapp_config.get("language_code", "it"),
+                corpo=testo,
+            )
+        except Exception:
+            log.exception("Invio WhatsApp fallito")
 
 
 def esegui() -> None:

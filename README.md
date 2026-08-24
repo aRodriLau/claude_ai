@@ -51,19 +51,48 @@ visti).
 Personalizza anche `filtri`, `zone_preferite`, `parole_chiave_positive/negative` e
 `punteggio_minimo_notifica` secondo i tuoi gusti.
 
-### 2.3 Aggiungi i secrets su GitHub
+### 2.3 (Opzionale) Configura WhatsApp - WhatsApp Cloud API (Meta)
+
+A differenza di Telegram, WhatsApp non ha un "BotFather": per mandare messaggi in
+automatico (il bot scrive per primo, senza che tu gli abbia scritto prima) serve
+l'API ufficiale di Meta e un **message template approvato**. Passaggi:
+
+1. Vai su https://developers.facebook.com/ e crea un'app di tipo "Business".
+2. Nell'app, aggiungi il prodotto **WhatsApp**. Nella pagina "API Setup" trovi gia'
+   un numero di test gratuito: annota il **Phone number ID**.
+3. Sempre in "API Setup", aggiungi il tuo numero di cellulare come "recipient" di
+   test (riceverai un codice via WhatsApp da confermare) - necessario finche' non
+   verifichi il tuo Business.
+4. Genera un **access token permanente** (quello temporaneo scade in 24h e il bot
+   smetterebbe di funzionare): Business Settings -> Users -> System Users -> crea un
+   system user -> "Generate token" con permesso `whatsapp_business_messaging`, senza
+   scadenza, associato alla tua app.
+5. Crea un **message template**: WhatsApp Manager -> Message Templates -> New
+   template. Categoria "Utility", nome `aste_notifica`, lingua Italiano, corpo con un
+   solo placeholder, ad esempio:
+   ```
+   {{1}}
+   ```
+   Invialo per l'approvazione (di solito richiede pochi minuti/ore per un template
+   cosi' semplice).
+6. Aggiungi i secrets `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`,
+   `WHATSAPP_TO` (il tuo numero in formato internazionale senza `+`, es. `393331234567`)
+   e in `config.yaml` metti `notifiche.whatsapp.enabled: true`.
+
+### 2.4 Aggiungi i secrets su GitHub
 
 Nel repository: **Settings -> Secrets and variables -> Actions -> New repository
-secret**, aggiungi:
+secret**, aggiungi almeno:
 
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID`
 
-(opzionali, solo se vuoi anche l'email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`,
-`SMTP_PASS`, `SMTP_FROM`, `SMTP_TO` - e metti `email: enabled: true` in
-`config.yaml`)
+(opzionali: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`,
+`SMTP_TO` per l'email; `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`,
+`WHATSAPP_TO` per WhatsApp come descritto sopra - ricordati di abilitare il canale
+corrispondente in `config.yaml`)
 
-### 2.4 Attiva il workflow
+### 2.5 Attiva il workflow
 
 Il workflow `.github/workflows/aste-notifiche.yml` gira automaticamente ogni 3 ore.
 Puoi anche lanciarlo subito a mano da **Actions -> Controllo aste giudiziarie Torino

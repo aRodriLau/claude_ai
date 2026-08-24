@@ -37,5 +37,8 @@ def load_config(path: Path = DEFAULT_CONFIG_PATH) -> Dict[str, Any]:
         "smtp_pass": os.environ.get("SMTP_PASS"),
         "smtp_from": os.environ.get("SMTP_FROM"),
         "smtp_to": os.environ.get("SMTP_TO"),
+        "whatsapp_access_token": os.environ.get("WHATSAPP_ACCESS_TOKEN"),
+        "whatsapp_phone_number_id": os.environ.get("WHATSAPP_PHONE_NUMBER_ID"),
+        "whatsapp_to": os.environ.get("WHATSAPP_TO"),
     }
     return config
