@@ -1,0 +1,57 @@
+# Copia questo file in config.yaml e personalizzalo. config.yaml NON va committato
+# con dati sensibili (comunque qui non ci sono segreti: quelli vanno nelle variabili
+# d'ambiente / secrets di GitHub Actions, vedi README.md).
+
+ricerche:
+  - nome: "Immobili Torino e provincia"
+    categoria: immobili
+    # Vai su https://venditepubbliche.giustizia.it/pvp/it/risultati_ricerca.page,
+    # imposta localita "Torino", raggio ~30km, tipo bene "Immobili", ordina per
+    # data di inserimento decrescente, premi Cerca e incolla qui l'URL risultante.
+    url: "https://venditepubbliche.giustizia.it/pvp/it/risultati_ricerca.page?tipo_bene=immobili&indirizzo=Torino&geo=raggio&raggio=30&ordinamento=data_inserimento_disc&elementiPerPagina=20"
+
+  - nome: "Auto e moto Torino e provincia"
+    categoria: veicoli
+    # Ripeti la ricerca sul portale scegliendo "Beni Mobili Registrati" / Autoveicoli.
+    url: "https://venditepubbliche.giustizia.it/pvp/it/risultati_ricerca.page?tipo_bene=mobili_registrati&indirizzo=Torino&geo=raggio&raggio=30&ordinamento=data_inserimento_disc&elementiPerPagina=20"
+
+max_pagine_per_ricerca: 3
+
+filtri:
+  prezzo_massimo: 250000          # euro; lascia vuoto (null) per nessun limite
+  sconto_minimo_percento: 15      # sconto minimo desiderato tra prezzo base e valore di stima
+  parole_chiave_escludenti:       # annunci con queste parole vengono scartati a priori
+    - "quota indivisa"
+    - "diritti pari"
+
+zone_preferite:                    # bonus punteggio se compaiono nell'indirizzo/comune
+  - "Torino"
+  - "San Salvario"
+  - "Crocetta"
+  - "Cit Turin"
+  - "Santa Rita"
+  - "Nizza Millefonti"
+
+parole_chiave_positive:            # bonus punteggio (stato buono, comodita')
+  - "buono stato"
+  - "ottimo stato"
+  - "abitabile"
+  - "ristrutturato"
+  - "termoautonomo"
+  - "ascensore"
+  - "box auto"
+
+parole_chiave_negative:            # penalita' (da verificare con attenzione)
+  - "rudere"
+  - "da demolire"
+  - "occupato"
+  - "abusiv"
+  - "collabente"
+
+punteggio_minimo_notifica: 60      # 0-100: sotto questa soglia non arriva notifica
+
+notifiche:
+  telegram:
+    enabled: true
+  email:
+    enabled: false
