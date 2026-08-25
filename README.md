@@ -68,13 +68,15 @@ l'API ufficiale di Meta e un **message template approvato**. Passaggi:
    system user -> "Generate token" con permesso `whatsapp_business_messaging`, senza
    scadenza, associato alla tua app.
 5. Crea un **message template**: WhatsApp Manager -> Message Templates -> New
-   template. Categoria "Utility", nome `aste_notifica`, lingua Italiano, corpo con un
-   solo placeholder, ad esempio:
+   template. Categoria **Marketing** (Meta classifica cosi' un avviso su
+   un'opportunita' trovata, "Utility"/Servicio viene rifiutato), nome `aste_notifica`,
+   lingua Italiano, corpo con 5 variabili nominate (le variabili non possono essere la
+   prima ne' l'ultima parola del testo):
    ```
-   {{1}}
+   Nuovo annuncio conveniente a Torino: {{titolo}}. Punteggio di convenienza: {{punteggio}}/100. Prezzo base: {{prezzo}} euro. Motivo principale: {{motivo}}. Link annuncio: {{link}} - buona visione.
    ```
-   Invialo per l'approvazione (di solito richiede pochi minuti/ore per un template
-   cosi' semplice).
+   Compila un esempio per ciascuna variabile (titolo, punteggio, prezzo, motivo, link)
+   e invialo per l'approvazione (di solito richiede pochi minuti/ore).
 6. Aggiungi i secrets `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`,
    `WHATSAPP_TO` (il tuo numero in formato internazionale senza `+`, es. `393331234567`)
    e in `config.yaml` metti `notifiche.whatsapp.enabled: true`.

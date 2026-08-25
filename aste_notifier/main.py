@@ -31,9 +31,22 @@ def _formatta_messaggio(listing: Listing, esito: ScoreResult, is_new: bool) -> s
     return "\n".join(righe)
 
 
-def _invia_notifiche(config: Dict[str, Any], testo: str) -> None:
+def _campi_whatsapp(listing: Listing, esito: ScoreResult, is_new: bool) -> Dict[str, str]:
+    prezzo = f"{listing.prezzo_base:,.0f}" if listing.prezzo_base else "N/D"
+    motivo = "; ".join(esito.motivi) if esito.motivi else ("Nuovo annuncio" if is_new else "Prezzo ribassato")
+    return {
+        "titolo": listing.title[:200],
+        "punteggio": str(esito.score),
+        "prezzo": prezzo,
+        "motivo": motivo[:300],
+        "link": listing.url,
+    }
+
+
+def _invia_notifiche(config: Dict[str, Any], listing: Listing, esito: ScoreResult, is_new: bool) -> None:
     secrets = config["_secrets"]
     notifiche = config.get("notifiche", {})
+    testo = _formatta_messaggio(listing, esito, is_new)
 
     if notifiche.get("telegram", {}).get("enabled") and secrets["telegram_bot_token"]:
         try:
@@ -65,7 +78,7 @@ def _invia_notifiche(config: Dict[str, Any], testo: str) -> None:
                 destinatario=secrets["whatsapp_to"],
                 template_name=whatsapp_config.get("template_name", "aste_notifica"),
                 language_code=whatsapp_config.get("language_code", "it"),
-                corpo=testo,
+                **_campi_whatsapp(listing, esito, is_new),
             )
         except Exception:
             log.exception("Invio WhatsApp fallito")
@@ -108,8 +121,7 @@ def esegui() -> None:
             )
 
             if not esito.escluso and esito.score >= soglia and (is_new or prezzo_ribassato):
-                testo = _formatta_messaggio(listing, esito, is_new)
-                _invia_notifiche(config, testo)
+                _invia_notifiche(config, listing, esito, is_new)
                 notificati += 1
                 log.info("Notificato: %s (score=%s)", listing.title, esito.score)
 

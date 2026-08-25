@@ -4,6 +4,13 @@ Le notifiche automatiche "business-initiated" (il bot scrive per primo, senza ch
 gli abbia scritto nelle ultime 24 ore) richiedono un message template approvato da
 Meta: non si puo' mandare testo libero come prima notifica. Vedi README.md per come
 creare e far approvare il template.
+
+Il template atteso (nome default "aste_notifica", categoria Marketing, lingua it) ha
+il seguente corpo con 5 variabili nominate:
+
+    Nuovo annuncio conveniente a Torino: {{titolo}}. Punteggio di convenienza:
+    {{punteggio}}/100. Prezzo base: {{prezzo}} euro. Motivo principale: {{motivo}}.
+    Link annuncio: {{link}} - buona visione.
 """
 
 import requests
@@ -18,7 +25,11 @@ def invia_whatsapp_template(
     destinatario: str,
     template_name: str,
     language_code: str,
-    corpo: str,
+    titolo: str,
+    punteggio: str,
+    prezzo: str,
+    motivo: str,
+    link: str,
 ) -> None:
     url = f"https://graph.facebook.com/{_API_VERSION}/{phone_number_id}/messages"
     payload = {
@@ -31,7 +42,13 @@ def invia_whatsapp_template(
             "components": [
                 {
                     "type": "body",
-                    "parameters": [{"type": "text", "text": corpo}],
+                    "parameters": [
+                        {"type": "text", "parameter_name": "titolo", "text": titolo},
+                        {"type": "text", "parameter_name": "punteggio", "text": punteggio},
+                        {"type": "text", "parameter_name": "prezzo", "text": prezzo},
+                        {"type": "text", "parameter_name": "motivo", "text": motivo},
+                        {"type": "text", "parameter_name": "link", "text": link},
+                    ],
                 }
             ],
         },
