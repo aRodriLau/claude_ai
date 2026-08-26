@@ -1,8 +1,11 @@
 import { z } from "zod";
 
+const timeRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
+
 export const timeEntrySchema = z.object({
   date: z.string().min(1),
-  hours: z.number().positive().max(24),
+  checkIn: z.string().regex(timeRegex, "Orario non valido (HH:MM)"),
+  checkOut: z.string().regex(timeRegex, "Orario non valido (HH:MM)").optional().nullable(),
   note: z.string().max(500).optional().nullable(),
 });
 

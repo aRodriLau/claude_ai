@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { timeEntrySchema } from "@/lib/validators";
+import { combineDateTime, computeHours } from "@/lib/timeEntry";
 
 export async function GET(req: NextRequest) {
   const session = await auth();
@@ -39,12 +40,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
+  const { date, checkIn, checkOut, note } = parsed.data;
+  const checkInDate = combineDateTime(date, checkIn);
+  const checkOutDate = checkOut ? combineDateTime(date, checkOut) : null;
+
+  if (checkOutDate && checkOutDate <= checkInDate) {
+    return NextResponse.json(
+      { error: "L'orario di uscita deve essere successivo a quello di entrata." },
+      { status: 400 }
+    );
+  }
+
   const entry = await prisma.timeEntry.create({
     data: {
       userId: session.user.id,
-      date: new Date(parsed.data.date),
-      hours: parsed.data.hours,
-      note: parsed.data.note ?? null,
+      date: new Date(date),
+      checkIn: checkInDate,
+      checkOut: checkOutDate,
+      hours: computeHours(checkInDate, checkOutDate),
+      note: note ?? null,
     },
   });
 

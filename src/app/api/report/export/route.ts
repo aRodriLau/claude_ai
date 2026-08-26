@@ -38,6 +38,8 @@ export async function GET(req: NextRequest) {
   entriesSheet.columns = [
     { header: "Dipendente", key: "name", width: 28 },
     { header: "Data", key: "date", width: 14 },
+    { header: "Entrata", key: "checkIn", width: 10 },
+    { header: "Uscita", key: "checkOut", width: 10 },
     { header: "Ore", key: "hours", width: 10 },
     { header: "Note", key: "note", width: 40 },
   ];
@@ -46,6 +48,8 @@ export async function GET(req: NextRequest) {
     entriesSheet.addRow({
       name: userNameById.get(e.userId) ?? "",
       date: e.date.toISOString().slice(0, 10),
+      checkIn: e.checkIn ? e.checkIn.toTimeString().slice(0, 5) : "",
+      checkOut: e.checkOut ? e.checkOut.toTimeString().slice(0, 5) : "",
       hours: e.hours,
       note: e.note ?? "",
     })

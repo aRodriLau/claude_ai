@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 type TimeEntry = {
   id: string;
   date: string;
+  checkIn: string | null;
+  checkOut: string | null;
   hours: number;
   note: string | null;
 };
@@ -24,6 +26,19 @@ function monthRange(month: string) {
   };
 }
 
+function toTimeInput(iso: string | null) {
+  if (!iso) return "";
+  return new Date(iso).toTimeString().slice(0, 5);
+}
+
+function nowDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function nowTime() {
+  return new Date().toTimeString().slice(0, 5);
+}
+
 export default function TimeEntriesManager() {
   const [month, setMonth] = useState(currentMonth());
   const [entries, setEntries] = useState<TimeEntry[]>([]);
@@ -32,7 +47,8 @@ export default function TimeEntriesManager() {
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [date, setDate] = useState("");
-  const [hours, setHours] = useState("");
+  const [checkIn, setCheckIn] = useState("");
+  const [checkOut, setCheckOut] = useState("");
   const [note, setNote] = useState("");
 
   const { from, to } = useMemo(() => monthRange(month), [month]);
@@ -61,22 +77,33 @@ export default function TimeEntriesManager() {
   function resetForm() {
     setEditingId(null);
     setDate("");
-    setHours("");
+    setCheckIn("");
+    setCheckOut("");
     setNote("");
   }
 
   function startEdit(entry: TimeEntry) {
     setEditingId(entry.id);
     setDate(entry.date.slice(0, 10));
-    setHours(String(entry.hours));
+    setCheckIn(toTimeInput(entry.checkIn));
+    setCheckOut(toTimeInput(entry.checkOut));
     setNote(entry.note ?? "");
+  }
+
+  function fillClockIn() {
+    setDate(nowDate());
+    setCheckIn(nowTime());
+  }
+
+  function fillClockOut() {
+    setCheckOut(nowTime());
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
 
-    const payload = { date, hours: Number(hours), note: note || null };
+    const payload = { date, checkIn, checkOut: checkOut || null, note: note || null };
 
     const res = await fetch(
       editingId ? `/api/time-entries/${editingId}` : "/api/time-entries",
@@ -88,7 +115,12 @@ export default function TimeEntriesManager() {
     );
 
     if (!res.ok) {
-      setError("Errore nel salvataggio. Controlla i dati inseriti.");
+      const data = await res.json().catch(() => null);
+      setError(
+        typeof data?.error === "string"
+          ? data.error
+          : "Errore nel salvataggio. Controlla i dati inseriti."
+      );
       return;
     }
 
@@ -118,7 +150,7 @@ export default function TimeEntriesManager() {
 
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-4"
+        className="grid grid-cols-1 gap-3 rounded-xl border border-zinc-200 bg-white p-4 sm:grid-cols-5"
       >
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-zinc-600">Data</label>
@@ -131,19 +163,45 @@ export default function TimeEntriesManager() {
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-xs font-medium text-zinc-600">Ore</label>
-          <input
-            type="number"
-            step="0.25"
-            min="0"
-            max="24"
-            required
-            value={hours}
-            onChange={(e) => setHours(e.target.value)}
-            className="rounded-md border border-zinc-300 px-2 py-1.5 text-sm"
-          />
+          <label className="text-xs font-medium text-zinc-600">Entrata</label>
+          <div className="flex gap-1">
+            <input
+              type="time"
+              required
+              value={checkIn}
+              onChange={(e) => setCheckIn(e.target.value)}
+              className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-sm"
+            />
+            <button
+              type="button"
+              onClick={fillClockIn}
+              title="Timbra ora"
+              className="rounded-md border border-zinc-300 px-2 text-xs text-zinc-600 hover:bg-zinc-50"
+            >
+              Ora
+            </button>
+          </div>
         </div>
-        <div className="flex flex-col gap-1 sm:col-span-1">
+        <div className="flex flex-col gap-1">
+          <label className="text-xs font-medium text-zinc-600">Uscita</label>
+          <div className="flex gap-1">
+            <input
+              type="time"
+              value={checkOut}
+              onChange={(e) => setCheckOut(e.target.value)}
+              className="w-full rounded-md border border-zinc-300 px-2 py-1.5 text-sm"
+            />
+            <button
+              type="button"
+              onClick={fillClockOut}
+              title="Timbra ora"
+              className="rounded-md border border-zinc-300 px-2 text-xs text-zinc-600 hover:bg-zinc-50"
+            >
+              Ora
+            </button>
+          </div>
+        </div>
+        <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-zinc-600">Note (opzionale)</label>
           <input
             type="text"
@@ -178,6 +236,8 @@ export default function TimeEntriesManager() {
           <thead className="bg-zinc-50 text-left text-xs font-medium uppercase text-zinc-500">
             <tr>
               <th className="px-4 py-2">Data</th>
+              <th className="px-4 py-2">Entrata</th>
+              <th className="px-4 py-2">Uscita</th>
               <th className="px-4 py-2">Ore</th>
               <th className="px-4 py-2">Note</th>
               <th className="px-4 py-2 text-right">Azioni</th>
@@ -186,13 +246,13 @@ export default function TimeEntriesManager() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-zinc-500">
+                <td colSpan={6} className="px-4 py-6 text-center text-zinc-500">
                   Caricamento...
                 </td>
               </tr>
             ) : entries.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-zinc-500">
+                <td colSpan={6} className="px-4 py-6 text-center text-zinc-500">
                   Nessuna registrazione per questo mese.
                 </td>
               </tr>
@@ -201,6 +261,12 @@ export default function TimeEntriesManager() {
                 <tr key={entry.id} className="border-t border-zinc-100">
                   <td className="px-4 py-2">
                     {new Date(entry.date).toLocaleDateString("it-IT")}
+                  </td>
+                  <td className="px-4 py-2">{toTimeInput(entry.checkIn) || "-"}</td>
+                  <td className="px-4 py-2">
+                    {toTimeInput(entry.checkOut) || (
+                      <span className="text-amber-600">in corso</span>
+                    )}
                   </td>
                   <td className="px-4 py-2">{entry.hours}</td>
                   <td className="px-4 py-2 text-zinc-500">{entry.note}</td>
@@ -226,6 +292,7 @@ export default function TimeEntriesManager() {
             <tfoot>
               <tr className="border-t border-zinc-200 bg-zinc-50 font-medium">
                 <td className="px-4 py-2">Totale</td>
+                <td colSpan={2} />
                 <td className="px-4 py-2">{totalHours}</td>
                 <td colSpan={2} />
               </tr>
